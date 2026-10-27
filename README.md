@@ -4,7 +4,7 @@
 
 An all-in-one sports hub for fans who want to track scores, follow news, learn sports betting, and practice building parlays — with zero real money required.
 
-**Live:** [Deploy to Netlify](#deployment)
+**Live:** https://sports-hub-topaz.vercel.app
 
 ---
 
@@ -82,17 +82,15 @@ create table betiq_bankroll (
 
 ## Deployment
 
-### Netlify (recommended)
+**Vercel (primary):** auto-deploys from `master` — https://sports-hub-topaz.vercel.app
+
+**Netlify (alternative):**
 
 ```bash
-npm install -g netlify-cli
-netlify login
 netlify deploy --prod --dir=. --site-name=betiq-hub
 ```
 
-### GitHub Pages
-
-Push to GitHub and enable Pages from the repo Settings → Pages → deploy from `main` branch root.
+Static site — no build step for either.
 
 ---
 
