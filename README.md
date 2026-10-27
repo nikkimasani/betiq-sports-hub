@@ -1,5 +1,7 @@
 # BetIQ — Sports Betting Hub
 
+> Cloudflare version: [betiq-sports-hub-cloudflare](https://github.com/nikkimasani/betiq-sports-hub-cloudflare) · https://slaterun-cloudflare.pages.dev
+
 An all-in-one sports hub for fans who want to track scores, follow news, learn sports betting, and practice building parlays — with zero real money required.
 
 **Live:** [Deploy to Netlify](#deployment)
