@@ -1050,6 +1050,7 @@ nav { align-items: center; }
 .auth-overlay{position:fixed;inset:0;z-index:500;display:flex}.auth-overlay.hidden{display:none}
 .auth-left{width:42%;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:40px}
 .auth-right{flex:1;background:#111;display:flex;align-items:center;justify-content:center}
+@media (max-width:720px){.auth-overlay{flex-direction:column;overflow-y:auto}.auth-left{width:100%;flex:none;padding:28px 20px 24px}.auth-right{padding:24px 16px 40px;align-items:flex-start}}
 .auth-logo{font-family:'Barlow Condensed',sans-serif;font-size:48px;font-weight:900;letter-spacing:4px;color:#fff;line-height:1}
 .auth-logo span{color:#000}.auth-tagline{font-size:11px;color:rgba(0,0,0,.45);letter-spacing:3px;text-transform:uppercase;margin-top:10px}
 .auth-box{width:100%;max-width:320px;padding:0 32px}
@@ -1173,7 +1174,7 @@ nav { align-items: center; }
     <!-- DASHBOARD -->
     <div id="tab-dashboard" class="tab active">
       <div class="disclaimer-banner" id="disclaimer-banner">
-        <div>🎓 <strong>BetIQ uses a virtual bankroll only — no real money.</strong> This app is for education and entertainment. If you choose to bet for real, gamble responsibly: 1-800-GAMBLER</div>
+        <div>🎓 <strong>SlateRun uses a virtual bankroll only — no real money.</strong> This app is for education and entertainment. If you choose to bet for real, gamble responsibly: 1-800-GAMBLER</div>
         <button class="disclaimer-close" onclick="dismissDisclaimer()" aria-label="Dismiss disclaimer">&times;</button>
       </div>
       <div class="dashboard-grid" id="dashboard-stats">
