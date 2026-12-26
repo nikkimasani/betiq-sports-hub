@@ -5781,10 +5781,10 @@ async function loadAdminApprovals() {
   el.innerHTML = pending.map(r => `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
       <div>
-        <div style="font-size:13px;font-weight:600">${r.email}</div>
+        <div style="font-size:13px;font-weight:600">${esc(r.email)}</div>
         <div style="font-size:11px;color:var(--text3)">${new Date(r.requested_at).toLocaleString()}</div>
       </div>
-      <button onclick="approveUser('${r.id}')" style="background:var(--accent);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px">APPROVE</button>
+      <button onclick="approveUser('${esc(r.id)}')" style="background:var(--accent);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px">APPROVE</button>
     </div>`).join('');
 }
 
@@ -5803,7 +5803,7 @@ async function loadAdminUsers() {
   if (!data.length) { el.innerHTML = '<div style="color:var(--text3);font-size:13px">No users yet.</div>'; return; }
   el.innerHTML = data.map(u => `
     <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">
-      <span>${u.display_name || '—'} <span style="color:var(--text3)">(${u.email || u.id.slice(0,8)})</span></span>
+      <span>${esc(u.display_name) || '—'} <span style="color:var(--text3)">(${esc(u.email || u.id.slice(0,8))})</span></span>
       <span style="color:var(--text3)">${new Date(u.created_at).toLocaleDateString()}</span>
     </div>`).join('');
 }
@@ -5815,10 +5815,10 @@ async function loadAdminParlays() {
   if (!data.length) { el.innerHTML = '<div style="color:var(--text3);font-size:13px">No parlays yet.</div>'; return; }
   el.innerHTML = data.map(p => `
     <div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">
-      <span style="color:var(--text2)">${p.user_id.slice(0,8)}…</span>
+      <span style="color:var(--text2)">${esc(p.user_id.slice(0,8))}…</span>
       — ${Array.isArray(p.legs) ? p.legs.length : '?'}-leg parlay
-      · <strong style="color:var(--accent)">$${p.stake}</strong>
-      → $${p.payout}
+      · <strong style="color:var(--accent)">$${esc(String(p.stake))}</strong>
+      → $${esc(String(p.payout))}
       <span style="color:var(--text3);float:right">${new Date(p.date).toLocaleDateString()}</span>
     </div>`).join('');
 }
