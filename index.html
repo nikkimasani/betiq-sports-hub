@@ -1047,6 +1047,10 @@ nav { align-items: center; }
 .learn-q-opt.wrong { border-color:var(--red); background:rgba(231,68,68,.1); color:var(--red); }
 .learn-score { font-size:13px; font-weight:700; margin-top:10px; padding:8px 12px; border-radius:7px; background:var(--bg3); display:none; }
 /* AUTH OVERLAY */
+.auth-guest{width:100%;min-height:48px;margin-top:8px;background:none;border:1px solid #555;border-radius:6px;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.guest-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--bg2);border-bottom:1px solid var(--border);font-size:14px}.guest-bar button{flex:none;min-height:44px;padding:0 18px;background:var(--accent);border:0;border-radius:6px;color:#000;font-weight:700;cursor:pointer}
+body.guest nav .nav-btn:not([data-tab=scores]),body.guest .bankroll-badge{display:none!important}
+body:not(.guest) .guest-bar{display:none}
 .auth-overlay{position:fixed;inset:0;z-index:500;display:flex}.auth-overlay.hidden{display:none}
 .auth-left{width:42%;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:40px}
 .auth-right{flex:1;background:#111;display:flex;align-items:center;justify-content:center}
@@ -1129,6 +1133,7 @@ nav { align-items: center; }
       <input class="auth-input" id="auth-name" type="text" placeholder="Display name (optional)" style="display:none" onkeyup="if(event.key==='Enter')authSubmit()">
       <button class="auth-btn-submit" id="auth-submit-btn" onclick="authSubmit()">SIGN IN</button>
       <div class="auth-error" id="auth-error"></div>
+      <button type="button" class="auth-guest" onclick="browseScores()">See today’s games first</button>
     </div>
     <div id="auth-pending" style="display:none;width:100%;max-width:320px;padding:0 32px;text-align:center">
       <div style="font-size:48px;margin-bottom:16px">⏳</div>
@@ -1139,6 +1144,7 @@ nav { align-items: center; }
   </div>
 </div>
 
+<div class="guest-bar"><span>Scores only. Sign in for parlays, teams and stats.</span><button onclick="endBrowse()">Sign in</button></div>
 <header>
   <div class="logo">SLATE<span>RUN</span></div>
   <div style="display:flex;align-items:center;gap:12px">
@@ -1256,10 +1262,13 @@ nav { align-items: center; }
         <button class="sport-tab active" onclick="selectSport('nba')">🏀 NBA</button>
         <button class="sport-tab" onclick="selectSport('nfl')">🏈 NFL</button>
         <button class="sport-tab" onclick="selectSport('mlb')">⚾ MLB</button>
+        <button class="sport-tab" onclick="selectSport('cfb')">🏈 College</button>
+        <button class="sport-tab" onclick="selectSport('cbb')">🏀 College</button>
       </div>
 
       <!-- SCORES VIEW -->
       <div id="scores-view-scores">
+        <div id="longhorns-strip" hidden></div>
         <div class="section-header">
           <div class="section-title" id="scores-title">NBA — Today's Games</div>
           <div style="display:flex;align-items:center;gap:10px">
@@ -1887,13 +1896,33 @@ const state = {
 const SPORTS = {
   nba: { espn: 'basketball/nba', label: 'NBA', emoji: '🏀', badge: 'badge-nba' },
   nfl: { espn: 'football/nfl',   label: 'NFL', emoji: '🏈', badge: 'badge-nfl' },
-  mlb: { espn: 'baseball/mlb',   label: 'MLB', emoji: '⚾', badge: 'badge-mlb' }
+  mlb: { espn: 'baseball/mlb',   label: 'MLB', emoji: '⚾', badge: 'badge-mlb' },
+  // College is scores only: ESPN's default college board is the Top 25, so ask for every Division I game.
+  cfb: { espn: 'football/college-football', label: 'College Football', emoji: '🏈', badge: 'badge-nfl', board: 'scoreboard?groups=80&limit=200', college: true },
+  cbb: { espn: 'basketball/mens-college-basketball', label: 'College Basketball', emoji: '🏀', badge: 'badge-nba', board: 'scoreboard?groups=50&limit=200', college: true }
 };
+const LONGHORNS = '251';
+const hasLonghorns = e => (e.competitions?.[0]?.competitors || []).some(c => String(c.team?.id) === LONGHORNS);
+
+// Texas' next game, shown above the college boards.
+async function loadLonghornsStrip(sport) {
+  const el = document.getElementById('longhorns-strip');
+  if (!el) return;
+  el.hidden = true;
+  if (!SPORTS[sport].college) return;
+  const data = await fetchESPN(sport, 'teams/' + LONGHORNS);
+  if (state.currentSport !== sport || !data?.team) return;
+  const next = data.team.nextEvent?.[0], record = data.team.record?.items?.[0]?.summary, comp = next?.competitions?.[0];
+  const live = comp?.status?.type?.state === 'in', done = comp?.status?.type?.state === 'post';
+  const when = next ? new Date(next.date).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', ...(comp?.timeValid === false ? {} : { hour: 'numeric', minute: '2-digit' }) }) : '';
+  el.innerHTML = `<div class="card" style="border-left:5px solid #bf5700;margin-bottom:12px;padding:14px 16px"><strong>Texas Longhorns${record ? ` (${esc(record)})` : ''}</strong><div style="margin-top:4px;font-size:14px;color:var(--text2)">${next ? `${live ? 'Playing now' : done ? 'Last game' : 'Next'}: ${esc(next.shortName || next.name)}, ${when}` : 'No game on the schedule right now.'}</div></div>`;
+  el.hidden = false;
+}
 
 // ─── ESPN API ─────────────────────────────────────────────────────────────────
 async function fetchESPN(sport, endpoint = 'scoreboard') {
   const cfg = SPORTS[sport];
-  const url = `https://site.api.espn.com/apis/site/v2/sports/${cfg.espn}/${endpoint}`;
+  const url = `https://site.api.espn.com/apis/site/v2/sports/${cfg.espn}/${endpoint === 'scoreboard' && cfg.board ? cfg.board : endpoint}`;
   try {
     const res = await fetch(url);
     if (!res.ok) throw new Error('ESPN fetch failed');
@@ -1982,7 +2011,9 @@ async function loadScores(sport, silent = false) {
   if (!silent) container.innerHTML = '<div class="loading"><div class="spinner"></div><span>Loading...</span></div>';
   document.getElementById('scores-title').textContent = `${SPORTS[sport].emoji} ${SPORTS[sport].label} — Today's Games`;
 
+  if (!silent) loadLonghornsStrip(sport);
   const data = await fetchESPN(sport, 'scoreboard');
+  if (SPORTS[sport].college && data?.events) data.events.sort((a, b) => hasLonghorns(b) - hasLonghorns(a));
   state.gameCache[sport] = data;
 
   // Show live indicator banner if games are in progress
@@ -2163,6 +2194,9 @@ function selectSport(sport) {
   state.currentSport = sport;
   document.querySelectorAll('#tab-scores .sport-tab').forEach(b => b.classList.remove('active'));
   event.target.classList.add('active');
+  // College has scores only, so leave the standings and stats views and hide their buttons.
+  if (SPORTS[sport].college && currentScoresView !== 'scores') selectScoresView('scores');
+  ['standings', 'stats', 'builder'].forEach(v => { document.getElementById('svb-' + v).style.display = SPORTS[sport].college ? 'none' : ''; });
   if (currentScoresView === 'stats') loadLeaders(sport);
   else if (currentScoresView === 'standings') loadStandings(sport);
   else loadScores(sport);
@@ -3148,6 +3182,7 @@ async function loadScoresAutoDetect() {
   // Show live counts badge on sport buttons
   sportBtns.forEach((b,i) => {
     const s = sportOrder[i];
+    if (!s) return; // college tabs load when opened
     const lc = counts[s].live;
     const tc = counts[s].total;
     const badge = lc > 0 ? ` <span style="background:var(--red);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;margin-left:4px">${lc} LIVE</span>`
@@ -5666,7 +5701,19 @@ async function checkApproval(user) {
   return data?.status === 'approved';
 }
 
+// Guests see the scores page and nothing tied to an account.
+function browseScores() {
+  document.body.classList.add('guest');
+  document.getElementById('auth-overlay').classList.add('hidden');
+  switchTab('scores');
+}
+function endBrowse() {
+  document.body.classList.remove('guest');
+  document.getElementById('auth-overlay').classList.remove('hidden');
+}
 async function onAuthStateChange(session) {
+  if (session && session.user) document.body.classList.remove('guest');
+  else if (document.body.classList.contains('guest')) return;
   const overlay = document.getElementById('auth-overlay');
   const pill = document.getElementById('profile-pill');
   const adminBtn = document.getElementById('nav-admin-btn');
