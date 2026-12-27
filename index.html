@@ -5319,8 +5319,9 @@ Be direct and specific. No generic disclaimers.`;
         'anthropic-dangerous-direct-browser-access': 'true'
       },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 600,
+        model: 'claude-haiku-5-5',
+        max_tokens: 850,
+        thinking: { type: 'disabled' },
         messages: [{ role: 'user', content: prompt }]
       })
     });
@@ -5329,7 +5330,7 @@ Be direct and specific. No generic disclaimers.`;
       throw new Error(err.error?.message || `API error ${res.status}`);
     }
     const data = await res.json();
-    const text = data.content?.[0]?.text || 'No response';
+    const text = (data.content || []).find((part) => part.type === 'text')?.text || 'No response';
     body.innerHTML = `<div class="ai-result-text">${text.replace(/\n/g,'<br>')}</div>`;
   } catch(e) {
     body.innerHTML = `<div style="color:var(--red);font-size:13px">Error: ${esc(e.message)}<br><br>Check your API key in Settings.</div>`;
